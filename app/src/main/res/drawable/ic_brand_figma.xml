@@ -1,0 +1,26 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Top-left Red-Orange half capsule -->
+    <path
+        android:fillColor="#F24E1E"
+        android:pathData="M9,3 H12 V9 H9 A3,3 0 0,1 9,3 Z" />
+    <!-- Top-right Coral half capsule -->
+    <path
+        android:fillColor="#FF7262"
+        android:pathData="M12,3 H15 A3,3 0 0,1 15,9 H12 V3 Z" />
+    <!-- Middle-left Purple half capsule -->
+    <path
+        android:fillColor="#A259FF"
+        android:pathData="M9,9 H12 V15 H9 A3,3 0 0,1 9,9 Z" />
+    <!-- Middle-right Cyan circle -->
+    <path
+        android:fillColor="#1ABCFE"
+        android:pathData="M15,9 A3,3 0 1,1 15,15 A3,3 0 1,1 15,9 Z" />
+    <!-- Bottom-left Green teardrop/leaf -->
+    <path
+        android:fillColor="#0ACF83"
+        android:pathData="M9,15 H12 V18 A3,3 0 1,1 9,15 Z" />
+</vector>

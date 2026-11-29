@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- iCloud+ Blue cloud -->
+    <path
+        android:fillColor="#3693F3"
+        android:pathData="M17.8,18.2 L6.8,18.2 C4.6,18.2 2.8,16.4 2.8,14.2 C2.8,12.2 4.3,10.5 6.2,10.2 C6.9,7.6 9.3,5.8 12.1,5.8 C15.3,5.8 17.9,8.3 18.1,11.4 C19.9,11.7 21.2,13.2 21.2,15.0 C21.2,16.8 19.7,18.2 17.8,18.2 Z" />
+    <!-- Crisp inner highlight arc -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.2"
+        android:strokeLineCap="round"
+        android:pathData="M9.0,9.5 C9.8,8.2 11.4,7.6 13.0,7.9" />
+</vector>

@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Deep Disney+ Hotstar navy tile -->
+    <path
+        android:fillColor="#0B1E54"
+        android:pathData="M3.5,3 L20.5,3 C20.8,3 21,3.2 21,3.5 L21,20.5 C21,20.8 20.8,21 20.5,21 L3.5,21 C3.2,21 3,20.8 3,20.5 L3,3.5 C3,3.2 3.2,3 3.5,3 Z" />
+    <!-- Signature cyan-teal orbital arc -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#1CE783"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:pathData="M5.5,11.0 C7.5,6.6 14.5,5.8 18.2,10.0" />
+    <!-- Gold-white Disney/Hotstar star emblem -->
+    <path
+        android:fillColor="#F9D423"
+        android:pathData="M12.0,8.2 L13.1,11.2 L16.3,11.4 L13.8,13.4 L14.6,16.5 L12.0,14.8 L9.4,16.5 L10.2,13.4 L7.7,11.4 L10.9,11.2 Z" />
+    <!-- Play accent below -->
+    <path
+        android:fillColor="#38BDF8"
+        android:pathData="M7.0,18.2 L17.0,18.2 C17.4,18.2 17.7,18.5 17.7,18.9 C17.7,19.3 17.4,19.6 17.0,19.6 L7.0,19.6 C6.6,19.6 6.3,19.3 6.3,18.9 C6.3,18.5 6.6,18.2 7.0,18.2 Z" />
+</vector>

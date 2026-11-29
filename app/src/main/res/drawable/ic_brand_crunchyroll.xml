@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Crunchyroll Orange circle -->
+    <path
+        android:fillColor="#F47521"
+        android:pathData="M12,2 A10,10 0 1,0 12,22 A10,10 0 1,0 12,2 Z" />
+    <!-- Outer white eye ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.1"
+        android:strokeLineCap="round"
+        android:pathData="M17.2,11.8 C17.0,15.0 14.3,17.4 11.1,17.2 C8.1,17.0 5.8,14.5 5.9,11.5 C6.0,8.6 8.4,6.4 11.4,6.4" />
+    <!-- Crescent pupil -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M13.5,8.6 A3.2,3.2 0 1,0 15.8,14.1 A2.4,2.4 0 1,1 13.5,8.6 Z" />
+</vector>

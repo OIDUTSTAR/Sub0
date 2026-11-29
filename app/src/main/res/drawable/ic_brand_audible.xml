@@ -1,0 +1,25 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Audible Orange open book chevron + sound waves -->
+    <path
+        android:fillColor="#F7991C"
+        android:pathData="M3.0,15.2 L12.0,19.8 L21.0,15.2 L19.2,13.7 L12.0,17.3 L4.8,13.7 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F7991C"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:pathData="M6.4,11.8 C9.5,9.3 14.5,9.3 17.6,11.8" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#F7991C"
+        android:strokeWidth="1.9"
+        android:strokeLineCap="round"
+        android:pathData="M8.9,8.4 C10.7,7.0 13.3,7.0 15.1,8.4" />
+    <path
+        android:fillColor="#F7991C"
+        android:pathData="M12.0,4.2 A1.2,1.2 0 1,0 12.0,6.6 A1.2,1.2 0 1,0 12.0,4.2 Z" />
+</vector>

@@ -1,0 +1,20 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- SonyLIV dark navy tile -->
+    <path
+        android:fillColor="#0E172A"
+        android:pathData="M3.5,3 L20.5,3 C20.8,3 21,3.2 21,3.5 L21,20.5 C21,20.8 20.8,21 20.5,21 L3.5,21 C3.2,21 3,20.8 3,20.5 L3,3.5 C3,3.2 3.2,3 3.5,3 Z" />
+    <!-- Signature multicolored vertical LIV ribbons -->
+    <path
+        android:fillColor="#FF5722"
+        android:pathData="M5.5,7.0 L8.5,7.0 L8.5,14.5 L12.0,14.5 L12.0,17.0 L5.5,17.0 Z" />
+    <path
+        android:fillColor="#E91E63"
+        android:pathData="M11.5,7.0 L14.2,7.0 L14.2,17.0 L11.5,17.0 Z" />
+    <path
+        android:fillColor="#00E5FF"
+        android:pathData="M14.8,7.0 L17.3,7.0 L18.8,12.8 L20.0,7.0 L19.8,17.0 L16.9,17.0 Z" />
+</vector>
