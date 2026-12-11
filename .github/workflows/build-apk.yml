@@ -88,6 +88,27 @@ jobs:
           fi
           echo "Temporary debug keystore verified."
 
+      - name: Prepare Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK_DIR="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [ -z "$SDK_DIR" ] || [ ! -d "$SDK_DIR" ]; then
+            echo "::error::Android SDK directory was not found on runner."
+            exit 1
+          fi
+          SDKMANAGER_BIN="$(find "$SDK_DIR/cmdline-tools" -type f -name sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -n "$SDKMANAGER_BIN" ]; then
+            set +o pipefail
+            yes | "$SDKMANAGER_BIN" --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
+            set -o pipefail
+            for pkg in "platforms;android-36.1" "platforms;android-36" "build-tools;36.1.0" "build-tools;36.0.0" "platform-tools"; do
+              "$SDKMANAGER_BIN" --sdk_root="$SDK_DIR" "$pkg" || true
+            done
+          else
+            echo "::warning::sdkmanager not found under $SDK_DIR/cmdline-tools; relying on preinstalled SDK."
+          fi
+
       - name: Build debug APK
         shell: bash
         run: gradle :app:assembleDebug --stacktrace --no-daemon
