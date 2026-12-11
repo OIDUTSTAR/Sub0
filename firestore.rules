@@ -1,0 +1,201 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCategory(category) {
+      return category in ['STREAMING', 'MUSIC', 'AI_PRODUCTIVITY', 'FITNESS', 'GAMING', 'CLOUD', 'UTILITIES', 'OTHER'];
+    }
+
+    function isValidCurrency(currency) {
+      return currency in ['INR', 'USD', 'EUR', 'GBP'];
+    }
+
+    function isValidBillingCycle(cycle) {
+      return cycle in ['WEEKLY', 'MONTHLY', 'QUARTERLY', 'YEARLY'];
+    }
+
+    function isValidStatus(status) {
+      return status in ['ACTIVE', 'PAUSED', 'CANCELLED'];
+    }
+
+    function isValidThemeMode(themeMode) {
+      return themeMode in ['DARK', 'LIGHT', 'SYSTEM'];
+    }
+
+    function isValidSubscription(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.category is string && isValidCategory(data.category) &&
+             data.price is number && data.price >= 0 && data.price <= 10000000 &&
+             data.currency is string && isValidCurrency(data.currency) &&
+             data.billingCycle is string && isValidBillingCycle(data.billingCycle) &&
+             data.startDateMillis is int && data.startDateMillis >= 0 &&
+             data.nextRenewalDateMillis is int && data.nextRenewalDateMillis >= 0 &&
+             data.isTrial is bool &&
+             (!('trialEndDateMillis' in data) || data.trialEndDateMillis == null || (data.trialEndDateMillis is int && data.trialEndDateMillis >= 0)) &&
+             data.upiId is string && data.upiId.size() <= 120 &&
+             data.cancelUrl is string && data.cancelUrl.size() <= 300 &&
+             (!('paymentUrl' in data) || (data.paymentUrl is string && data.paymentUrl.size() <= 300)) &&
+             (!('domain' in data) || (data.domain is string && data.domain.size() <= 120)) &&
+             (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 300)) &&
+             data.logoKey is string && data.logoKey.size() <= 60 &&
+             (!('planName' in data) || (data.planName is string && data.planName.size() <= 80)) &&
+             (!('paymentMethod' in data) || (data.paymentMethod is string && data.paymentMethod.size() <= 40)) &&
+             (!('isUnused' in data) || data.isUnused is bool) &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.status is string && isValidStatus(data.status);
+    }
+
+    function isValidPayment(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.subscriptionId is string && isValidId(data.subscriptionId) &&
+             data.subscriptionName is string && data.subscriptionName.size() >= 1 && data.subscriptionName.size() <= 80 &&
+             data.amount is number && data.amount >= 0 && data.amount <= 10000000 &&
+             data.currency is string && isValidCurrency(data.currency) &&
+             data.paidOnMillis is int && data.paidOnMillis > 0 &&
+             data.paymentAppName is string && data.paymentAppName.size() <= 80;
+    }
+
+    function isValidSettings(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() <= 80 &&
+             data.monthlyBudget is number && data.monthlyBudget >= 0 && data.monthlyBudget <= 100000000 &&
+             data.currency is string && isValidCurrency(data.currency) &&
+             data.preferredPayAppPackage is string && data.preferredPayAppPackage.size() <= 160 &&
+             data.preferredPayAppName is string && data.preferredPayAppName.size() <= 80 &&
+             data.reminderDays is int && data.reminderDays >= 1 && data.reminderDays <= 3 &&
+             data.trialAlertsEnabled is bool &&
+             data.quietHoursEnabled is bool &&
+             data.quietStartHour is int && data.quietStartHour >= 0 && data.quietStartHour <= 23 &&
+             data.quietEndHour is int && data.quietEndHour >= 0 && data.quietEndHour <= 23 &&
+             data.themeMode is string && isValidThemeMode(data.themeMode);
+    }
+
+    match /services/{serviceId} {
+      allow list: if isSignedIn();
+      allow get: if isSignedIn() && isValidId(serviceId);
+      allow write: if false;
+    }
+
+    match /users/{userId}/subscriptions/{subscriptionId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(subscriptionId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(subscriptionId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'category', 'price', 'currency', 'billingCycle',
+                         'startDateMillis', 'nextRenewalDateMillis', 'isTrial', 'upiId',
+                         'cancelUrl', 'logoKey', 'notes', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'category', 'price', 'currency', 'billingCycle',
+                         'startDateMillis', 'nextRenewalDateMillis', 'isTrial', 'trialEndDateMillis',
+                         'upiId', 'cancelUrl', 'paymentUrl', 'domain', 'logoUrl', 'logoKey',
+                         'planName', 'paymentMethod', 'isUnused', 'notes', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidSubscription(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(subscriptionId) &&
+                       isValidSubscription(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'category', 'price', 'currency', 'billingCycle',
+                         'startDateMillis', 'nextRenewalDateMillis', 'isTrial', 'trialEndDateMillis',
+                         'upiId', 'cancelUrl', 'paymentUrl', 'domain', 'logoUrl', 'logoKey',
+                         'planName', 'paymentMethod', 'isUnused', 'notes', 'status', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(subscriptionId);
+    }
+
+    match /users/{userId}/payments/{paymentId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(paymentId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(paymentId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'subscriptionId', 'subscriptionName', 'amount',
+                         'currency', 'paidOnMillis', 'paymentAppName', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'subscriptionId', 'subscriptionName', 'amount',
+                         'currency', 'paidOnMillis', 'paymentAppName', 'createdAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidPayment(incoming());
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(paymentId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && settingId == 'preferences';
+
+      allow create: if isOwner(userId) &&
+                       settingId == 'preferences' &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'monthlyBudget', 'currency',
+                         'preferredPayAppPackage', 'preferredPayAppName', 'reminderDays',
+                         'trialAlertsEnabled', 'quietHoursEnabled', 'quietStartHour',
+                         'quietEndHour', 'themeMode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'monthlyBudget', 'currency',
+                         'preferredPayAppPackage', 'preferredPayAppName', 'reminderDays',
+                         'trialAlertsEnabled', 'quietHoursEnabled', 'quietStartHour',
+                         'quietEndHour', 'themeMode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidSettings(incoming());
+
+      allow update: if isOwner(userId) &&
+                       settingId == 'preferences' &&
+                       isValidSettings(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'monthlyBudget', 'currency',
+                         'preferredPayAppPackage', 'preferredPayAppName', 'reminderDays',
+                         'trialAlertsEnabled', 'quietHoursEnabled', 'quietStartHour',
+                         'quietEndHour', 'themeMode', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && settingId == 'preferences';
+    }
+  }
+}

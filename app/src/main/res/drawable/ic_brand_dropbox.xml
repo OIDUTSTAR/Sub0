@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Dropbox 5-diamond open box -->
+    <path
+        android:fillColor="#0061FF"
+        android:pathData="M7.5,3.5 L3.0,6.4 L7.5,9.3 L12.0,6.4 Z" />
+    <path
+        android:fillColor="#0061FF"
+        android:pathData="M16.5,3.5 L12.0,6.4 L16.5,9.3 L21.0,6.4 Z" />
+    <path
+        android:fillColor="#0061FF"
+        android:pathData="M3.0,12.2 L7.5,15.1 L12.0,12.2 L7.5,9.3 Z" />
+    <path
+        android:fillColor="#0061FF"
+        android:pathData="M16.5,9.3 L12.0,12.2 L16.5,15.1 L21.0,12.2 Z" />
+    <path
+        android:fillColor="#0061FF"
+        android:pathData="M7.5,16.5 L12.0,19.4 L16.5,16.5 L12.0,13.6 Z" />
+</vector>

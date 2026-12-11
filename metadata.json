@@ -1,0 +1,6 @@
+{
+  "name": "SUB0",
+  "description": "All your subscriptions. One place. One control.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

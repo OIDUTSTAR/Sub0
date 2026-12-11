@@ -1,0 +1,173 @@
+{
+  "entities": {
+    "Subscription": {
+      "title": "Subscription",
+      "description": "A recurring subscription tracked by the user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "name": { "type": "string", "description": "Display name of the subscription service." },
+        "category": {
+          "type": "string",
+          "enum": ["STREAMING", "MUSIC", "AI_PRODUCTIVITY", "FITNESS", "GAMING", "CLOUD", "UTILITIES", "OTHER"],
+          "description": "Subscription category."
+        },
+        "price": { "type": "number", "description": "Recurring charge amount." },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP"],
+          "description": "ISO currency code."
+        },
+        "billingCycle": {
+          "type": "string",
+          "enum": ["WEEKLY", "MONTHLY", "QUARTERLY", "YEARLY"],
+          "description": "Renewal interval."
+        },
+        "startDateMillis": { "type": "integer", "description": "Subscription start date in UTC epoch milliseconds." },
+        "nextRenewalDateMillis": { "type": "integer", "description": "Next scheduled renewal date in UTC epoch milliseconds." },
+        "isTrial": { "type": "boolean", "description": "Whether the subscription is currently on a free/intro trial." },
+        "trialEndDateMillis": { "type": "integer", "description": "Optional trial expiration date in UTC epoch milliseconds." },
+        "upiId": { "type": "string", "description": "Merchant or payee UPI VPA." },
+        "cancelUrl": { "type": "string", "description": "Direct billing or cancellation page URL." },
+        "paymentUrl": { "type": "string", "description": "Direct billing or payment portal URL." },
+        "domain": { "type": "string", "description": "Official service domain for logo lookup." },
+        "logoUrl": { "type": "string", "description": "Legal brand logo URL (Simple Icons or domain favicon)." },
+        "logoKey": { "type": "string", "description": "Catalog logo identifier key." },
+        "planName": { "type": "string", "description": "Selected plan tier label." },
+        "paymentMethod": { "type": "string", "description": "Payment method used (UPI, CREDIT_CARD, etc.)." },
+        "isUnused": { "type": "boolean", "description": "Whether the user flagged this subscription as unused or low usage." },
+        "notes": { "type": "string", "description": "User notes or plan details." },
+        "status": {
+          "type": "string",
+          "enum": ["ACTIVE", "PAUSED", "CANCELLED"],
+          "description": "Lifecycle status."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on last update (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "price",
+        "currency",
+        "billingCycle",
+        "startDateMillis",
+        "nextRenewalDateMillis",
+        "isTrial",
+        "upiId",
+        "cancelUrl",
+        "logoKey",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Logged confirmation of a subscription renewal payment.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "subscriptionId": { "type": "string", "description": "Parent subscription document ID." },
+        "subscriptionName": { "type": "string", "description": "Denormalized service name at time of payment." },
+        "amount": { "type": "number", "description": "Amount paid." },
+        "currency": { "type": "string", "description": "ISO currency code." },
+        "paidOnMillis": { "type": "integer", "description": "Payment timestamp in UTC epoch milliseconds." },
+        "paymentAppName": { "type": "string", "description": "UPI app or browser used for payment." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "subscriptionId",
+        "subscriptionName",
+        "amount",
+        "currency",
+        "paidOnMillis",
+        "paymentAppName",
+        "createdAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "User preferences for budget, UPI default app, reminders, and theme.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "displayName": { "type": "string", "description": "User display name." },
+        "monthlyBudget": { "type": "number", "description": "Monthly spending cap." },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD", "EUR", "GBP"],
+          "description": "Preferred display currency."
+        },
+        "preferredPayAppPackage": { "type": "string", "description": "Saved default UPI app Android package name." },
+        "preferredPayAppName": { "type": "string", "description": "Saved default UPI app label." },
+        "reminderDays": { "type": "integer", "description": "Days before renewal to notify (1-3)." },
+        "trialAlertsEnabled": { "type": "boolean", "description": "Whether trial-ending alerts are active." },
+        "quietHoursEnabled": { "type": "boolean", "description": "Whether quiet hours suppress late-night alerts." },
+        "quietStartHour": { "type": "integer", "description": "Quiet hours start hour (0-23)." },
+        "quietEndHour": { "type": "integer", "description": "Quiet hours end hour (0-23)." },
+        "themeMode": {
+          "type": "string",
+          "enum": ["DARK", "LIGHT", "SYSTEM"],
+          "description": "App theme preference."
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "monthlyBudget",
+        "currency",
+        "preferredPayAppPackage",
+        "preferredPayAppName",
+        "reminderDays",
+        "trialAlertsEnabled",
+        "quietHoursEnabled",
+        "quietStartHour",
+        "quietEndHour",
+        "themeMode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogService": {
+      "title": "CatalogService",
+      "description": "Shared service directory entry with official brand logo, domain, default plans, and cancel/payment URLs.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "domain": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "brandColorHex": { "type": "string" },
+        "defaultPriceInr": { "type": "number" },
+        "defaultCycle": { "type": "string" },
+        "cancelUrl": { "type": "string" },
+        "paymentUrl": { "type": "string" },
+        "upiId": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/CatalogService" },
+      "description": "Read-only official subscription service catalog for authenticated users."
+    },
+    "/users/{userId}/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Subscriptions owned by a specific authenticated user."
+    },
+    "/users/{userId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment logs recorded by a specific authenticated user."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "User preferences document (settingId = 'preferences')."
+    }
+  }
+}
