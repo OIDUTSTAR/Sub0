@@ -8,6 +8,7 @@ import com.example.domain.model.ChatModelTier
 import com.example.domain.model.Subscription
 import com.example.domain.model.UserSettings
 import com.example.util.DateAndCurrencyUtils
+import com.example.util.FirebaseGuard
 import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
@@ -64,6 +65,11 @@ class AiAdvisorRepository {
         settings: UserSettings,
         modelId: String = ChatModelTier.FAST.modelId
     ): Result<AdvisorReport> {
+        if (!FirebaseGuard.isAvailable()) {
+            return Result.failure(
+                IllegalStateException("AI Advisor requires Firebase configuration (google-services.json) in this build.")
+            )
+        }
         if (subscriptions.isEmpty()) {
             return Result.failure(IllegalStateException("Add at least one subscription before asking the AI Advisor."))
         }

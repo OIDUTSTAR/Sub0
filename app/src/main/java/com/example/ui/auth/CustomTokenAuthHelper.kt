@@ -5,9 +5,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
 import android.widget.Toast
-import com.google.firebase.Firebase
+import com.example.util.FirebaseGuard
 import com.google.firebase.auth.FirebaseAuthException
-import com.google.firebase.auth.auth
 
 private tailrec fun Context.findCustomTokenActivity(): Activity? = when (this) {
     is Activity -> this
@@ -43,7 +42,10 @@ object CustomTokenAuthHelper {
             return
         }
 
-        val auth = Firebase.auth
+        val auth = FirebaseGuard.authOrNull(context) ?: run {
+            onAuthError("Firebase authentication is not configured in this build.")
+            return
+        }
         auth.signInWithCustomToken(customToken)
             .addOnCompleteListener(activity) { task ->
                 if (task.isSuccessful) {

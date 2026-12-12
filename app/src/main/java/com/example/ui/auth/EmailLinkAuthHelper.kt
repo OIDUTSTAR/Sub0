@@ -5,13 +5,11 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
 import com.example.BuildConfig
-import com.google.firebase.Firebase
-import com.google.firebase.FirebaseApp
+import com.example.util.FirebaseGuard
 import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.actionCodeSettings
-import com.google.firebase.auth.auth
 
 private tailrec fun Context.findEmailLinkActivity(): Activity? = when (this) {
     is Activity -> this
@@ -47,9 +45,10 @@ object EmailLinkAuthHelper {
             return
         }
 
-        val projectId = FirebaseApp.getInstance().options.projectId?.takeIf { it.isNotBlank() }
-        if (projectId == null) {
-            onError("Firebase project configuration is missing.")
+        val auth = FirebaseGuard.authOrNull(context)
+        val projectId = FirebaseGuard.projectIdOrNull(context)
+        if (auth == null || projectId == null) {
+            onError("Firebase project configuration is missing in this build.")
             return
         }
 
@@ -79,10 +78,10 @@ object EmailLinkAuthHelper {
         }
 
         if (activity != null) {
-            Firebase.auth.sendSignInLinkToEmail(email, actionCodeSettings)
+            auth.sendSignInLinkToEmail(email, actionCodeSettings)
                 .addOnCompleteListener(activity, onComplete)
         } else {
-            Firebase.auth.sendSignInLinkToEmail(email, actionCodeSettings)
+            auth.sendSignInLinkToEmail(email, actionCodeSettings)
                 .addOnCompleteListener(onComplete)
         }
     }
@@ -101,7 +100,10 @@ object EmailLinkAuthHelper {
         }
 
         val link = rawLink.trim()
-        val auth = Firebase.auth
+        val auth = FirebaseGuard.authOrNull(context) ?: run {
+            onError("Firebase project configuration is missing in this build.")
+            return
+        }
         if (!isPlausibleAuthLink(link) || !auth.isSignInWithEmailLink(link)) {
             onError("Paste the full https:// sign-in link from your email inbox.")
             return
@@ -150,7 +152,10 @@ object EmailLinkAuthHelper {
         }
 
         val emailLink = rawLink.trim()
-        val auth = Firebase.auth
+        val auth = FirebaseGuard.authOrNull(context) ?: run {
+            onError("Firebase project configuration is missing in this build.")
+            return
+        }
         if (!isPlausibleAuthLink(emailLink) || !auth.isSignInWithEmailLink(emailLink)) {
             onError("Paste a valid https:// email sign-in link from your inbox.")
             return
@@ -194,7 +199,10 @@ object EmailLinkAuthHelper {
         }
 
         val emailLink = rawLink.trim()
-        val auth = Firebase.auth
+        val auth = FirebaseGuard.authOrNull(context) ?: run {
+            onError("Firebase project configuration is missing in this build.")
+            return
+        }
         if (!isPlausibleAuthLink(emailLink) || !auth.isSignInWithEmailLink(emailLink)) {
             onError("Paste a valid https:// email sign-in link from your inbox.")
             return

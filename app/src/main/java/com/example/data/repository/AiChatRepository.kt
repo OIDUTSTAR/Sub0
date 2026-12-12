@@ -8,6 +8,7 @@ import com.example.domain.model.ChatbotRole
 import com.example.domain.model.Subscription
 import com.example.domain.model.UserSettings
 import com.example.util.DateAndCurrencyUtils
+import com.example.util.FirebaseGuard
 import com.google.firebase.Firebase
 import com.google.firebase.ai.ai
 import com.google.firebase.ai.type.Content
@@ -73,6 +74,9 @@ class AiChatRepository {
         subscriptions: List<Subscription>,
         settings: UserSettings
     ): Flow<String> = flow {
+        if (!FirebaseGuard.isAvailable()) {
+            throw IllegalStateException("Gemini Chat requires Firebase configuration (google-services.json) in this build.")
+        }
         val systemText = buildSystemInstruction(
             role = role,
             subscriptions = subscriptions,

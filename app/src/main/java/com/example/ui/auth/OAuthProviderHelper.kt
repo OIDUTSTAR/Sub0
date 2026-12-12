@@ -4,12 +4,11 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
-import com.google.firebase.Firebase
+import com.example.util.FirebaseGuard
 import com.google.firebase.auth.FirebaseAuthException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.auth.OAuthProvider
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.tasks.await
 
 private tailrec fun Context.findOAuthActivity(): Activity? = when (this) {
@@ -36,7 +35,7 @@ object OAuthProviderHelper {
         onAuthSuccess: (uid: String) -> Unit,
         onAuthError: (String) -> Unit
     ) {
-        val pending = Firebase.auth.pendingAuthResult ?: return
+        val pending = FirebaseGuard.authOrNull()?.pendingAuthResult ?: return
         pending
             .addOnSuccessListener { result ->
                 val uid = result.user?.uid
@@ -65,7 +64,10 @@ object OAuthProviderHelper {
             return
         }
 
-        val auth = Firebase.auth
+        val auth = FirebaseGuard.authOrNull(context) ?: run {
+            onAuthError("Firebase authentication is not configured in this build.")
+            return
+        }
         val pendingTask = auth.pendingAuthResult
         if (pendingTask != null) {
             pendingTask

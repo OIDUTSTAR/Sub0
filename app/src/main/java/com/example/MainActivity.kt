@@ -9,14 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.ui.navigation.Sub0AppContent
+import com.example.util.FirebaseGuard
 import com.example.util.configureAppCheck
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.auth.auth
 
 class MainActivity : ComponentActivity() {
 
-    private lateinit var auth: FirebaseAuth
+    private var auth: FirebaseAuth? = null
     private var pendingPayNowSubscriptionId by mutableStateOf<String?>(null)
     private var pendingEmailSignInLink by mutableStateOf<String?>(null)
 
@@ -26,8 +25,8 @@ class MainActivity : ComponentActivity() {
         // Step 1: Configure App Check with launch intent before any UI, ViewModels, or Firebase operations
         configureAppCheck(this, intent)
 
-        // Step 2: Initialize Firebase Auth
-        auth = Firebase.auth
+        // Step 2: Initialize Firebase Auth when Firebase is configured
+        auth = FirebaseGuard.authOrNull(this)
 
         handleIncomingIntent(intent)
         enableEdgeToEdge()
@@ -58,7 +57,8 @@ class MainActivity : ComponentActivity() {
             return
         }
         val rawUrl = data.toString()
-        if (rawUrl.isNotBlank() && auth.isSignInWithEmailLink(rawUrl)) {
+        val firebaseAuth = auth
+        if (firebaseAuth != null && rawUrl.isNotBlank() && firebaseAuth.isSignInWithEmailLink(rawUrl)) {
             pendingEmailSignInLink = rawUrl
         }
     }

@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
-import com.google.firebase.Firebase
+import com.example.util.FirebaseGuard
 import com.google.firebase.FirebaseException
 import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
@@ -12,7 +12,6 @@ import com.google.firebase.auth.FirebaseAuthMissingActivityForRecaptchaException
 import com.google.firebase.auth.PhoneAuthCredential
 import com.google.firebase.auth.PhoneAuthOptions
 import com.google.firebase.auth.PhoneAuthProvider
-import com.google.firebase.auth.auth
 import java.lang.ref.WeakReference
 import java.util.concurrent.TimeUnit
 
@@ -59,7 +58,10 @@ object PhoneAuthHelper {
             return
         }
 
-        val auth = Firebase.auth
+        val auth = FirebaseGuard.authOrNull(context) ?: run {
+            onVerificationFailed("Firebase authentication is not configured in this build.")
+            return
+        }
         // Apply the default app/device language for OTP SMS (use auth.setLanguageCode("...") to override)
         auth.useAppLanguage()
 
@@ -139,7 +141,10 @@ object PhoneAuthHelper {
         onVerificationSuccess: (uid: String) -> Unit,
         onVerificationFailed: (String) -> Unit
     ) {
-        val auth = Firebase.auth
+        val auth = FirebaseGuard.authOrNull() ?: run {
+            onVerificationFailed("Firebase authentication is not configured in this build.")
+            return
+        }
         val task = auth.signInWithCredential(credential)
         val listener = { completedTask: com.google.android.gms.tasks.Task<com.google.firebase.auth.AuthResult> ->
             if (completedTask.isSuccessful) {

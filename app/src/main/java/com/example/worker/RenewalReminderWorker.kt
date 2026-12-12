@@ -8,9 +8,8 @@ import com.example.domain.model.Subscription
 import com.example.domain.model.SubscriptionStatus
 import com.example.domain.model.UserSettings
 import com.example.util.DateAndCurrencyUtils
+import com.example.util.FirebaseGuard
 import com.example.util.NotificationHelper
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Source
@@ -29,7 +28,7 @@ class RenewalReminderWorker(
         val container = app.container
         val prefsStore = container.localPrefsStore
 
-        val currentUser = Firebase.auth.currentUser
+        val currentUser = FirebaseGuard.authOrNull(applicationContext)?.currentUser
         val isGuest = prefsStore.isGuestModeSnapshot()
 
         val (subscriptions, settings) = try {

@@ -7,8 +7,7 @@ import com.example.domain.model.BillingCycle
 import com.example.domain.model.CatalogService
 import com.example.domain.model.CatalogServicePlan
 import com.example.domain.model.SubscriptionCategory
-import com.google.firebase.Firebase
-import com.google.firebase.auth.auth
+import com.example.util.FirebaseGuard
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.snapshots
 import kotlinx.coroutines.CancellationException
@@ -18,11 +17,11 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 class ServiceCatalogRepository(
-    private val db: FirebaseFirestore
+    private val db: FirebaseFirestore? = null
 ) {
     fun observeServices(): Flow<List<CatalogService>> = flow {
-        val currentUser = Firebase.auth.currentUser
-        if (currentUser == null) {
+        val currentUser = FirebaseGuard.authOrNull()?.currentUser
+        if (db == null || currentUser == null) {
             emit(OfficialBrandCatalog.services)
             return@flow
         }

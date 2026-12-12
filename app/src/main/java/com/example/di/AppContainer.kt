@@ -12,6 +12,7 @@ import com.example.data.repository.FirestoreSubscriptionRepository
 import com.example.data.repository.GuestSubscriptionRepository
 import com.example.data.repository.ServiceCatalogRepository
 import com.example.data.repository.SubscriptionRepository
+import com.example.util.FirebaseGuard
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestoreSettings
 import com.google.firebase.firestore.persistentCacheSettings
@@ -19,14 +20,21 @@ import com.google.firebase.firestore.persistentCacheSettings
 class AppContainer(context: Context) {
     private val appContext = context.applicationContext
 
-    val firestore: FirebaseFirestore by lazy {
-        val databaseId = appContext.getString(R.string.firestore_database_id)
-        FirebaseFirestore.getInstance(databaseId).apply {
-            firestoreSettings = firestoreSettings {
-                setLocalCacheSettings(persistentCacheSettings {})
+    val firestoreOrNull: FirebaseFirestore? by lazy {
+        if (!FirebaseGuard.isAvailable(appContext)) return@lazy null
+        runCatching {
+            val databaseId = appContext.getString(R.string.firestore_database_id)
+            FirebaseFirestore.getInstance(databaseId).apply {
+                firestoreSettings = firestoreSettings {
+                    setLocalCacheSettings(persistentCacheSettings {})
+                }
             }
-        }
+        }.getOrNull()
     }
+
+    val firestore: FirebaseFirestore
+        get() = firestoreOrNull
+            ?: throw IllegalStateException("Cloud sync is unavailable because Firebase is not configured in this build.")
 
     private val roomDb: Sub0Database by lazy {
         Room.databaseBuilder(appContext, Sub0Database::class.java, "sub0_guest.db")
@@ -43,7 +51,7 @@ class AppContainer(context: Context) {
     val aiChatRepository: AiChatRepository by lazy { AiChatRepository() }
 
     val serviceCatalogRepository: ServiceCatalogRepository by lazy {
-        ServiceCatalogRepository(firestore)
+        ServiceCatalogRepository(firestoreOrNull)
     }
 
     fun createFirestoreRepository(uid: String): FirestoreSubscriptionRepository =

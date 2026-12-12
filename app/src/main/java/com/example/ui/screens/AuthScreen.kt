@@ -75,6 +75,7 @@ import com.example.ui.theme.PopOrange
 import com.example.ui.theme.PopPink
 import com.example.ui.theme.PopTheme
 import com.example.ui.theme.PopYellow
+import com.example.util.FirebaseGuard
 import kotlinx.coroutines.launch
 
 private enum class AuthLoadingProvider {
@@ -94,6 +95,7 @@ fun AuthScreen(
     val app = context.applicationContext as Sub0Application
     val prefsStore = app.container.localPrefsStore
     val scope = rememberCoroutineScope()
+    val isFirebaseReady = remember { FirebaseGuard.isAvailable(context) }
     val credentialManager = remember { CredentialManager.create(context) }
 
     var loadingProvider by remember { mutableStateOf(AuthLoadingProvider.NONE) }
@@ -173,10 +175,10 @@ fun AuthScreen(
             emailLinkAddress = savedEmail
             emailLinkSentTo = savedEmail
         }
-        if (autoOpenAccountPicker && acceptedTerms) {
+        if (isFirebaseReady && autoOpenAccountPicker && acceptedTerms) {
             onAutoOpenAccountPickerConsumed()
             launchGoogleSignIn(clearSession = true)
-        } else if (allowAutoSignIn && acceptedTerms) {
+        } else if (isFirebaseReady && allowAutoSignIn && acceptedTerms) {
             GoogleSignInHelper.attemptAutoSignIn(
                 context = context,
                 credentialManager = credentialManager,
@@ -363,10 +365,43 @@ fun AuthScreen(
                     }
                 }
 
+                if (!isFirebaseReady) {
+                    PopCard(
+                        containerColor = PopYellow,
+                        contentPadding = PaddingValues(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("auth_offline_vault_card")
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text(
+                                text = "LOCAL OFFLINE MODE",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = PopBlack
+                            )
+                            Text(
+                                text = "Firebase cloud config (google-services.json) is not included in this build. You can still track subscriptions, UPI logs, budgets, and alerts locally on your device.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = PopBlack
+                            )
+                            PopButton(
+                                text = "Continue in Offline Vault",
+                                containerColor = PopLime,
+                                enabled = !anyLoading,
+                                onClick = {
+                                    if (!ensureTermsAccepted()) return@PopButton
+                                    scope.launch { prefsStore.setGuestMode(true) }
+                                },
+                                testTag = "continue_offline_vault_button"
+                            )
+                        }
+                    }
+                }
+
                 // 1. Google Sign-In
                 OfficialGoogleSignInButton(
                     isLoading = loadingProvider == AuthLoadingProvider.GOOGLE,
-                    enabled = !anyLoading,
+                    enabled = !anyLoading && isFirebaseReady,
                     onClick = {
                         launchGoogleSignIn(clearSession = !allowAutoSignIn)
                     }
@@ -432,7 +467,7 @@ fun AuthScreen(
                             leadingIcon = Icons.Rounded.MarkEmailRead,
                             containerColor = PopCyan,
                             isLoading = loadingProvider == AuthLoadingProvider.EMAIL_LINK && emailLinkUrlInput.isBlank(),
-                            enabled = !anyLoading && EmailLinkAuthHelper.isValidEmail(emailLinkAddress),
+                            enabled = !anyLoading && isFirebaseReady && EmailLinkAuthHelper.isValidEmail(emailLinkAddress),
                             onClick = {
                                 if (!ensureTermsAccepted()) return@PopButton
                                 errorMessage = null

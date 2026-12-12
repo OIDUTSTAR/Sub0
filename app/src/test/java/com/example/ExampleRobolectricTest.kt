@@ -4,12 +4,17 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.repository.OfficialBrandCatalog
+import com.example.data.repository.ServiceCatalogRepository
 import com.example.util.NotificationHelper
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -39,5 +44,14 @@ class ExampleRobolectricTest {
         NotificationHelper.ensureChannel(context)
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         assertNotNull(manager.getNotificationChannel(NotificationHelper.CHANNEL_ID))
+    }
+
+    @Test
+    fun `main activity launches and service catalog falls back cleanly without firestore`() {
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        assertNotNull(controller.get())
+
+        val services = runBlocking { ServiceCatalogRepository(db = null).observeServices().first() }
+        assertEquals(OfficialBrandCatalog.services.size, services.size)
     }
 }

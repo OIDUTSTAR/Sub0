@@ -10,13 +10,12 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
+import com.example.util.FirebaseGuard
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-import com.google.firebase.Firebase
 import com.google.firebase.auth.GoogleAuthProvider
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
@@ -52,7 +51,11 @@ object GoogleSignInHelper {
         onAuthSuccess: (uid: String) -> Unit,
         onUnauthenticated: () -> Unit
     ) {
-        val existingUser = Firebase.auth.currentUser
+        val auth = FirebaseGuard.authOrNull(context) ?: run {
+            onUnauthenticated()
+            return
+        }
+        val existingUser = auth.currentUser
         if (existingUser != null) {
             onAuthSuccess(existingUser.uid)
             return
@@ -76,7 +79,7 @@ object GoogleSignInHelper {
                 val cred = credentialManager.getCredential(targetContext, request).credential
                 if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                     val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
-                    val authResult = Firebase.auth
+                    val authResult = auth
                         .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
                         .await()
                     val uid = authResult.user?.uid
@@ -103,6 +106,10 @@ object GoogleSignInHelper {
         onAuthError: (String) -> Unit,
         onAuthCancelled: () -> Unit
     ) {
+        val auth = FirebaseGuard.authOrNull(context) ?: run {
+            onAuthError("Firebase authentication is not configured in this build.")
+            return
+        }
         val clientId = resolveWebClientId(context) ?: run {
             onAuthError("Google Sign-In configuration missing: default_web_client_id not found")
             return
@@ -126,7 +133,7 @@ object GoogleSignInHelper {
                 val cred = credentialManager.getCredential(activity, request).credential
                 if (cred is CustomCredential && cred.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                     val token = GoogleIdTokenCredential.createFrom(cred.data).idToken
-                    val authResult = Firebase.auth
+                    val authResult = auth
                         .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
                         .await()
                     val uid = authResult.user?.uid
@@ -218,7 +225,7 @@ object GoogleSignInHelper {
                 } catch (e: Exception) {
                     Log.w(TAG, "Failed to clear credential state: ${e.message}")
                 } finally {
-                    Firebase.auth.signOut()
+                    FirebaseGuard.authOrNull()?.signOut()
                     onComplete()
                 }
             }

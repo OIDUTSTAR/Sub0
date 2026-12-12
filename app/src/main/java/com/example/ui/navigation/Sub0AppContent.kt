@@ -145,15 +145,15 @@ import com.example.ui.theme.PopYellow
 import com.example.ui.viewmodel.AiAdvisorViewModel
 import com.example.ui.viewmodel.AiChatViewModel
 import com.example.ui.viewmodel.DashboardViewModel
+import com.example.util.FirebaseGuard
 import com.example.worker.ReminderScheduler
-import com.google.firebase.Firebase
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthRecentLoginRequiredException
 import com.google.firebase.auth.FirebaseUser
-import com.google.firebase.auth.auth
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.tasks.await
 
@@ -208,17 +208,19 @@ fun Sub0AppContent(
     val prefsStore = container.localPrefsStore
     val scope = rememberCoroutineScope()
 
-    val liveAuth by remember { Firebase.auth.liveAuthFlow() }
-        .collectAsStateWithLifecycle(
-            initialValue = LiveAuthSnapshot(
-                user = Firebase.auth.currentUser,
-                linkedProviderIds = Firebase.auth.currentUser?.providerData
-                    ?.map { it.providerId }
-                    ?.filter { it != "firebase" }
-                    ?.distinct()
-                    .orEmpty()
-            )
+    val firebaseAuth = remember { FirebaseGuard.authOrNull(context) }
+    val liveAuth by remember(firebaseAuth) {
+        firebaseAuth?.liveAuthFlow() ?: flowOf(LiveAuthSnapshot(user = null))
+    }.collectAsStateWithLifecycle(
+        initialValue = LiveAuthSnapshot(
+            user = firebaseAuth?.currentUser,
+            linkedProviderIds = firebaseAuth?.currentUser?.providerData
+                ?.map { it.providerId }
+                ?.filter { it != "firebase" }
+                ?.distinct()
+                .orEmpty()
         )
+    )
     val currentUser = liveAuth.user
     val hasCompletedOnboarding by prefsStore.hasCompletedOnboarding.collectAsStateWithLifecycle(initialValue = null)
     val hasCompletedQuickPick by prefsStore.hasCompletedQuickPick.collectAsStateWithLifecycle(initialValue = null)
@@ -254,7 +256,7 @@ fun Sub0AppContent(
                             prefsStore.setPendingSignInEmail(null)
                             prefsStore.setGuestMode(false)
                             val firestoreRepo = container.createFirestoreRepository(uid)
-                            val user = Firebase.auth.currentUser
+                            val user = FirebaseGuard.currentUserOrNull(context)
                             val displayName = user?.displayName?.takeIf { it.isNotBlank() }
                                 ?: user?.phoneNumber
                                 ?: ""
@@ -422,7 +424,7 @@ fun Sub0AppContent(
                                     onAuthSuccess = { newUid ->
                                         scope.launch {
                                             val firestoreRepo = container.createFirestoreRepository(newUid)
-                                            val user = Firebase.auth.currentUser
+                                            val user = FirebaseGuard.currentUserOrNull(context)
                                             val displayName = user?.displayName?.takeIf { it.isNotBlank() }
                                                 ?: user?.email
                                                 ?: user?.phoneNumber
@@ -447,7 +449,7 @@ fun Sub0AppContent(
                                 scope.launch { prefsStore.setGuestMode(false) }
                             },
                             onLinkGoogle = {
-                                val user = Firebase.auth.currentUser ?: return@Sub0MainShell
+                                val user = FirebaseGuard.currentUserOrNull(context) ?: return@Sub0MainShell
                                 if (isLinkingProvider) return@Sub0MainShell
                                 scope.launch {
                                     isLinkingProvider = true
@@ -467,7 +469,7 @@ fun Sub0AppContent(
                                 }
                             },
                             onLinkOAuthProvider = { providerType ->
-                                val user = Firebase.auth.currentUser ?: return@Sub0MainShell
+                                val user = FirebaseGuard.currentUserOrNull(context) ?: return@Sub0MainShell
                                 if (isLinkingProvider) return@Sub0MainShell
                                 scope.launch {
                                     isLinkingProvider = true
@@ -497,7 +499,7 @@ fun Sub0AppContent(
                                 )
                             },
                             onCompleteEmailLink = { rawEmail, rawLink, isReauth, onDone, onErr ->
-                                val user = Firebase.auth.currentUser
+                                val user = FirebaseGuard.currentUserOrNull(context)
                                 if (user == null) {
                                     onErr("No active user session.")
                                 } else if (isReauth) {
@@ -530,7 +532,7 @@ fun Sub0AppContent(
                                 }
                             },
                             onUnlinkProvider = { providerId ->
-                                val user = Firebase.auth.currentUser ?: return@Sub0MainShell
+                                val user = FirebaseGuard.currentUserOrNull(context) ?: return@Sub0MainShell
                                 if (isLinkingProvider) return@Sub0MainShell
                                 scope.launch {
                                     isLinkingProvider = true
@@ -589,7 +591,7 @@ fun Sub0AppContent(
                                 scope.launch {
                                     isDeletingAccount = true
                                     val credentialManager = CredentialManager.create(context)
-                                    val user = Firebase.auth.currentUser
+                                    val user = FirebaseGuard.currentUserOrNull(context)
                                     if (user == null) {
                                         dashboardViewModel.deleteAllDataForAccount()
                                         prefsStore.setGuestMode(false)
