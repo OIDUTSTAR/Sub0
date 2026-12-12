@@ -10,7 +10,6 @@ import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
-import com.example.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -33,6 +32,19 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 object GoogleSignInHelper {
     private const val TAG = "Auth"
 
+    @Suppress("DiscouragedApi")
+    private fun resolveWebClientId(context: Context): String? {
+        val resId = context.resources.getIdentifier(
+            "default_web_client_id",
+            "string",
+            context.packageName
+        )
+        if (resId == 0) return null
+        return runCatching { context.getString(resId) }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() }
+    }
+
     fun attemptAutoSignIn(
         context: Context,
         credentialManager: CredentialManager,
@@ -45,9 +57,7 @@ object GoogleSignInHelper {
             onAuthSuccess(existingUser.uid)
             return
         }
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
+        val clientId = resolveWebClientId(context) ?: run {
             onUnauthenticated()
             return
         }
@@ -93,9 +103,7 @@ object GoogleSignInHelper {
         onAuthError: (String) -> Unit,
         onAuthCancelled: () -> Unit
     ) {
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
+        val clientId = resolveWebClientId(context) ?: run {
             onAuthError("Google Sign-In configuration missing: default_web_client_id not found")
             return
         }
@@ -145,11 +153,8 @@ object GoogleSignInHelper {
         credentialManager: CredentialManager,
         user: com.google.firebase.auth.FirebaseUser
     ): Result<Unit> {
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
-            return Result.failure(IllegalStateException("Google Sign-In configuration missing."))
-        }
+        val clientId = resolveWebClientId(context)
+            ?: return Result.failure(IllegalStateException("Google Sign-In configuration missing."))
         val activity = context.findActivity()
             ?: return Result.failure(IllegalStateException("Google re-authentication requires an active screen."))
         val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
@@ -175,11 +180,8 @@ object GoogleSignInHelper {
         credentialManager: CredentialManager,
         user: com.google.firebase.auth.FirebaseUser
     ): Result<Unit> {
-        val clientId = try {
-            context.getString(R.string.default_web_client_id)
-        } catch (_: Exception) {
-            return Result.failure(IllegalStateException("Google Sign-In configuration missing."))
-        }
+        val clientId = resolveWebClientId(context)
+            ?: return Result.failure(IllegalStateException("Google Sign-In configuration missing."))
         val activity = context.findActivity()
             ?: return Result.failure(IllegalStateException("Google linking requires an active screen."))
         val signInOption = GetSignInWithGoogleOption.Builder(serverClientId = clientId).build()
